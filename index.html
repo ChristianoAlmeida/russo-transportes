@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Russo Transportes</title>
+
+  <!-- Metatags Mobile / PWA -->
+  <meta name="theme-color" content="#070d1f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Russo Transp." />
+
+  <!-- Ícone da Aplicação (Logo RUSSO Transportes) -->
+  <link rel="icon" type="image/png" href="Logo RUSSO Transportes em Alta Velocidade_2.png" />
+  <link rel="apple-touch-icon" href="Logo RUSSO Transportes em Alta Velocidade_2.png" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            russo: {
+              bg: '#050914',
+              card: '#0c1428',
+              cardBorder: '#1e2c52',
+              yellow: '#facc15',
+              orange: '#f97316',
+              red: '#ef4444',
+              green: '#22c55e',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Ajustes globais mobile-first */
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #050914;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overscroll-behavior-y: contain;
+    }
+
+    /* Animação do alerta de reserva */
+    @keyframes pulse-alert {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.85; transform: scale(0.99); }
+    }
+    .animate-reserve {
+      animation: pulse-alert 1.2s infinite ease-in-out;
+    }
+
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050914;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e2c52;
+      border-radius: 9999px;
+    }
+
+    /* Safe area para celulares com barra inferior */
+    .pb-safe {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    .nav-safe {
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* Input estilizado */
+    .russo-input {
+      background-color: #070d1f;
+      border: 1.5px solid #1e2c52;
+      color: #f8fafc;
+      border-radius: 0.875rem;
+      padding: 0.85rem 1rem;
+      width: 100%;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .russo-input:focus {
+      border-color: #facc15;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.15);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-russo-bg text-slate-100">
+
+  <!-- Cabeçalho Fixo -->
+  <header class="sticky top-0 z-30 bg-[#070d1f]/95 backdrop-blur border-b border-russo-cardBorder px-4 py-3 flex items-center justify-between shadow-lg">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl overflow-hidden border-2 border-russo-yellow/80 shadow-md bg-black flex-shrink-0">
+        <img
+          src="Logo RUSSO Transportes em Alta Velocidade_2.png"
+          alt="Logo Russo Transportes"
+          class="w-full h-full object-cover"
+          onerror="this.onerror=null; this.src='https://placehold.co/100x100/0b1120/facc15?text=RUSSO';"
+        />
+      </div>
+      <div>
+        <h1 class="text-lg font-black tracking-tight leading-none bg-gradient-to-r from-yellow-300 via-yellow-400 to-orange-500 bg-clip-text text-transparent">
+          RUSSO TRANSPORTES
+        </h1>
+        <p id="header-vehicle-label" class="text-xs text-slate-400 font-medium mt-0.5">
+          Ford Pampa • 8.0 km/L
+        </p>
+      </div>
+    </div>
+
+    <!-- Indicador rápido de combustível no topo -->
+    <button onclick="switchTab('combustivel')" class="flex flex-col items-end bg-russo-card border border-russo-cardBorder rounded-xl px-3 py-1.5 active:scale-95 transition">
+      <span class="text-[10px] uppercase tracking-wider font-bold text-slate-400">Tanque</span>
+      <span id="header-fuel-badge" class="text-sm font-extrabold text-yellow-400 leading-tight">25.0 L</span>
+    </button>
+  </header>
+
+  <!-- Banner Fixo de ALERTA DE RESERVA (<= 10L) -->
+  <div id="reserve-alert-banner" class="hidden sticky top-[69px] z-20 mx-3 mt-3 p-3.5 rounded-2xl bg-red-600/95 border-2 border-yellow-300 text-white shadow-xl animate-reserve flex items-center gap-3">
+    <div class="bg-black/30 p-2 rounded-xl flex-shrink-0">
+      <i data-lucide="fuel" class="w-6 h-6 text-yellow-300"></i>
+    </div>
+    <div class="flex-1">
+      <p class="font-black text-sm tracking-wide uppercase">ALERTA: Reserva de combustível!</p>
+      <p id="reserve-alert-text" class="text-xs font-medium text-red-100 mt-0.5">
+        Restam 10.0 litros. Abasteça em breve.
+      </p>
+    </div>
+    <button onclick="switchTab('combustivel')" class="bg-yellow-400 text-black font-black text-xs px-3 py-2 rounded-xl active:scale-95 transition flex-shrink-0">
+      IR
+    </button>
+  </div>
+
+  <!-- Conteúdo Principal (Telas Separadas) -->
+  <main class="flex-1 w-full max-w-lg mx-auto px-4 pt-4 pb-safe">
+
+    <!-- ==========================================
+         TELA 1: FRETE (PRINCIPAL)
+    =========================================== -->
+    <section id="tab-frete" class="tab-section space-y-4">
+
+      <!-- Card Status do Frete -->
+      <div class="bg-russo-card border border-russo-cardBorder rounded-3xl p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span id="trip-status-dot" class="w-3 h-3 rounded-full bg-slate-500"></span>
+            <span id="trip-status-text" class="text-xs font-extrabold uppercase tracking-widest text-slate-400">
+              Aguardando início
+            </span>
+          </div>
+          <span id="gps-status-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 flex items-center gap-1">
+            <i data-lucide="map-pin" class="w-3 h-3"></i> GPS Pronto
+          </span>
+        </div>
+
+        <!-- Seletor Discreto de Veículo (aparece se houver > 1 veículo) -->
+        <div id="trip-vehicle-wrapper" class="mb-3 hidden">
+          <label for="trip-vehicle-select" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+            Veículo Ativo
+          </label>
+          <select id="trip-vehicle-select" onchange="selectVehicle(this.value)" class="russo-input py-2.5 text-sm font-bold text-yellow-400">
+          </select>
+        </div>
+
+        <!-- Seletor Opcional de Cliente -->
+        <div class="mb-5">
+          <label for="trip-client-select" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            Cliente (Opcional)
+          </label>
+          <select id="trip-client-select" class="russo-input font-semibold">
+            <option value="">-- Sem cliente selecionado --</option>
+          </select>
+        </div>
+
+        <!-- Campo Valor do Frete -->
+        <div class="mb-5">
+          <label for="trip-value-input" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            Valor do Frete (R$)
+          </label>
+          <input id="trip-value-input" type="number" step="0.01" min="0" class="russo-input font-black text-green-400 text-lg" placeholder="Ex: 150.00 (Opcional)" />
+        </div>
+
+        <!-- Cronômetro e Distância em destaque -->
+        <div class="grid grid-cols-2 gap-3 mb-5">
+          <div class="bg-[#050914] border border-russo-cardBorder rounded-2xl p-4 text-center">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Tempo</span>
+            <div id="trip-timer" class="text-2xl sm:text-3xl font-black tabular-nums text-yellow-400 tracking-tight">
+              00:00:00
+            </div>
+          </div>
+
+          <div class="bg-[#050914] border border-russo-cardBorder rounded-2xl p-4 text-center">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">Distância</span>
+            <div class="text-2xl sm:text-3xl font-black tabular-nums text-orange-400 tracking-tight">
+              <span id="trip-distance">0.00</span> <span class="text-sm font-bold text-slate-400">km</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estimativa em tempo real -->
+        <div class="flex items-center justify-between bg-[#070d1f] border border-russo-cardBorder/80 rounded-2xl px-4 py-3 mb-5">
+          <div class="flex items-center gap-2 text-slate-300 text-xs font-semibold">
+            <i data-lucide="droplet" class="w-4 h-4 text-yellow-400"></i>
+            Consumo estimado:
+          </div>
+          <div class="text-sm font-black text-white tabular-nums">
+            <span id="trip-fuel-est">0.00</span> L
+            <span id="trip-kml-info" class="text-xs font-medium text-slate-400 ml-1">(10.0 km/L)</span>
+          </div>
+        </div>
+
+        <!-- Botão Principal Grande (Uma Mão) -->
+        <button
+          id="btn-toggle-trip"
+          onclick="toggleTrip()"
+          class="w-full py-5 rounded-2xl font-black text-xl tracking-wide uppercase shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white border-b-4 border-green-800"
+        >
+          <i data-lucide="play" class="w-7 h-7 fill-current"></i>
+          <span>INICIAR FRETE</span>
+        </button>
+
+        <!-- Botões de Simulação / Ajuste Manual de KM (útil sem GPS) -->
+        <div class="mt-4 pt-4 border-t border-russo-cardBorder/70">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 text-center">
+            Teste / Ajuste Manual de KM (sem sinal GPS)
+          </p>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="addSimulatedKm(0.5)" class="py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-yellow-300 font-bold text-xs active:scale-95 transition">
+              +0.5 km
+            </button>
+            <button onclick="addSimulatedKm(2.0)" class="py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-yellow-300 font-bold text-xs active:scale-95 transition">
+              +2.0 km
+            </button>
+            <button onclick="openManualKmModal()" class="py-2.5 px-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs active:scale-95 transition">
+              Digitar KM
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card Resumo Rápido do Tanque na Tela Principal -->
+      <div class="bg-russo-card border border-russo-cardBorder rounded-3xl p-4 flex items-center justify-between gap-4">
+        <div class="flex-1">
+          <div class="flex justify-between items-baseline mb-1.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Nível do Tanque</span>
+            <span id="home-fuel-text" class="text-sm font-black text-yellow-400">25.0 L</span>
+          </div>
+          <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-700">
+            <div id="home-fuel-bar" class="h-full bg-gradient-to-r from-orange-500 to-yellow-400 transition-all duration-500" style="width: 50%"></div>
+          </div>
+          <p id="home-autonomy-text" class="text-[11px] text-slate-400 mt-1.5 font-medium">
+            Autonomia aproximada: ~250 km
+          </p>
+        </div>
+        <button onclick="switchTab('combustivel')" class="p-3 rounded-2xl bg-yellow-400/10 border border-yellow-400/30 text-yellow-400 active:scale-95 transition">
+          <i data-lucide="fuel" class="w-6 h-6"></i>
+        </button>
+      </div>
+
+    </section>
+
+    <!-- ==========================================
+         TELA 2: COMBUSTÍVEL
+    =========================================== -->
+    <section id="tab-combustivel" class="tab-section hidden space-y-4">
+
+      <!-- Card Nível Atual -->
+      <div class="bg-russo-card border border-russo-cardBorder rounded-3xl p-5 shadow-xl">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-base font-black uppercase tracking-wide text-white flex items-center gap-2">
+            <i data-lucide="gauge" class="w-5 h-5 text-yellow-400"></i>
+            Nível do Tanque
+          </h2>
+          <button onclick="openSetFuelModal()" class="text-xs font-bold text-yellow-400 bg-yellow-400/10 border border-yellow-400/30 px-3 py-1.5 rounded-xl active:scale-95 transition">
+            Ajustar manual
+          </button>
+        </div>
+
+        <div class="my-4 text-center">
+          <span id="fuel-current-liters" class="text-5xl font-black tabular-nums text-yellow-400">25.0</span>
+          <span class="text-xl font-bold text-slate-400 ml-1">Litros</span>
+          <p id="fuel-autonomy-detail" class="text-xs text-slate-400 font-medium mt-1">
+            Autonomia estimada: 250 km
+          </p>
+        </div>
+
+        <!-- Barra de Progresso -->
+        <div class="w-full h-5 bg-[#050914] rounded-full overflow-hidden border border-slate-700 p-0.5">
+          <div id="fuel-progress-bar" class="h-full rounded-full bg-gradient-to-r from-orange-500 to-yellow-400 transition-all duration-500" style="width: 50%;"></div>
+        </div>
+        <div class="flex justify-between text-[10px] font-bold text-slate-400 mt-1.5 uppercase">
+          <span>0 L</span>
+          <span class="text-red-400">Reserva: 10 L</span>
+          <span id="fuel-capacity-label">50 L</span>
+        </div>
+      </div>
+
+      <!-- Card Consumo Médio (km/L) e Veículo -->
+      <div class="bg-russo-card border border-russo-cardBorder rounded-3xl p-5 shadow-xl space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-black uppercase tracking-wide text-white flex items-center gap-2">
+            <i data-lucide="truck" class="w-4 h-4 text-orange-400"></i>
+            Veículos
+          </h3>
+          <button onclick="openAddVehicleModal()" class="text-xs font-black bg-yellow-400 text-black px-3 py-1.5 rounded-xl active:scale-95 transition flex items-center gap-1">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Adicionar Veículo
+          </button>
+        </div>
+
+        <!-- Lista de Veículos Cadastrados -->
+        <div id="vehicles-list" class="grid grid-cols-1 gap-2">
+          <!-- Renderizado via JS (Inicialmente apenas Ford Pampa) -->
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-2 border-t border-russo-cardBorder/70">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Média (km/L)</label>
+            <input id="input-kml" type="number" step="0.1" min="1" class="russo-input font-bold" placeholder="Ex: 8.0" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Tanque (Litros)</label>
+            <input id="input-capacity" type="number" step="1" min="10" class="russo-input font-bold" placeholder="Ex: 50" />
+          </div>
+        </div>
+        <button onclick="saveFuelSettings()" class="w-full py-3 rounded-xl bg-yellow-400 text-black font-black text-sm uppercase active:scale-[0.98] transition">
+          Salvar Configuração da <span id="save-vehicle-name">Ford Pampa</span>
+        </button>
+      </div>
+
+      <!-- Card Registrar Abastecimento -->
+      <div class="bg-russo-card border border-russo-cardBorder rounded-3xl p-5 shadow-xl space-y-3">
+        <h3 class="text-sm font-black uppercase tracking-wide text-white flex items-center gap-2">
+          <i data-lucide="plus-circle" class="w-4 h-4 text-green-400"></i>
+          Registrar Abastecimento
+        </h3>
+
+        <form onsubmit="handleAddRefuel(event)" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Litros *</label>
+              <input id="refuel-liters" type="number" step="0.01" min="0.1" required class="russo-input font-bold" placeholder="Ex: 20" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Valor R$ (Opcional)</label>
+              <input id="refuel-price" type="number" step="0.01" min="0" class="russo-input font-bold" placeholder="Ex: 120.00" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-green-500 to-emerald-600 text-white font-black text-sm uppercase shadow-md active:scale-[0.98] transition">
+            + Somar ao Tanque
+          </button>
+        </form>
+      </div>
+
+      <!-- Histórico de Abastecimentos -->
+      <div class="space-y-2.5">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 px-1">
+          Histórico de Abastecimentos
+        </h3>
+        <div id="refuel-list" class="space-y-2">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==========================================
+         TELA 3: CLIENTES
+    =========================================== -->
+    <section id="tab-clientes" class="tab-section hidden space-y-4">
+
+      <!-- Card Novo Cliente -->
+      <div class="bg-russo-card border border-russo-cardBorder rounded-3xl p-5 shadow-xl">
+        <h2 class="text-base font-black uppercase tracking-wide text-white flex items-center gap-2 mb-3">
+          <i data-lucide="user-plus" class="w-5 h-5 text-yellow-400"></i>
+          Cadastrar Cliente
+        </h2>
+
+        <form onsubmit="handleAddClient(event)" class="space-y-3">
+          <input id="client-name" type="text" required class="russo-input" placeholder="Nome do Cliente *" />
+          <input id="client-phone" type="tel" class="russo-input" placeholder="Telefone / WhatsApp (ex: 37999999999)" />
+          <input id="client-address" type="text" class="russo-input" placeholder="Endereço / Ponto de referência" />
+          <input id="client-notes" type="text" class="russo-input" placeholder="Observações (opcional)" />
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-yellow-400 to-orange-500 text-black font-black text-sm uppercase shadow-md active:scale-[0.98] transition">
+            Salvar Cliente
+          </button>
+        </form>
+      </div>
+
+      <!-- Busca Rápida -->
+      <div class="relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+        <input id="client-search" oninput="renderClients()" type="text" class="russo-input pl-11" placeholder="Buscar cliente por nome..." />
+      </div>
+
+      <!-- Lista de Clientes -->
+      <div id="clients-list" class="space-y-3">
+        <!-- Renderizado via JS -->
+      </div>
+
+    </section>
+
+    <!-- ==========================================
+         TELA 4: HISTÓRICO
+    =========================================== -->
+    <section id="tab-historico" class="tab-section hidden space-y-4">
+
+      <!-- Resumo no Topo -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="bg-russo-card border border-russo-cardBorder rounded-2xl p-3 text-center">
+          <span class="text-[10px] font-bold uppercase text-slate-400 block">Fretes Realizados</span>
+          <span id="hist-total-trips" class="text-2xl font-black text-yellow-400">0</span>
+        </div>
+        <div class="bg-russo-card border border-russo-cardBorder rounded-2xl p-3 text-center">
+          <span class="text-[10px] font-bold uppercase text-slate-400 block">Total Recebido</span>
+          <span id="hist-total-value" class="text-2xl font-black text-green-400">R$ 0,00</span>
+        </div>
+        <div class="bg-russo-card border border-russo-cardBorder rounded-2xl p-3 text-center">
+          <span class="text-[10px] font-bold uppercase text-slate-400 block">Total KM</span>
+          <span id="hist-total-km" class="text-xl font-black text-orange-400">0.0</span>
+        </div>
+        <div class="bg-russo-card border border-russo-cardBorder rounded-2xl p-3 text-center">
+          <span class="text-[10px] font-bold uppercase text-slate-400 block">Litros</span>
+          <span id="hist-total-liters" class="text-xl font-black text-red-400">0.0</span>
+        </div>
+      </div>
+
+      <!-- Ações -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="shareHistoryWhatsApp()" class="py-3 rounded-xl bg-green-600 hover:bg-green-500 text-white font-black text-xs uppercase flex items-center justify-center gap-2 active:scale-95 transition">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+          WhatsApp
+        </button>
+        <button onclick="openClearHistoryModal()" class="py-3 rounded-xl bg-slate-800 hover:bg-red-900/60 border border-slate-700 text-red-300 font-black text-xs uppercase flex items-center justify-center gap-2 active:scale-95 transition">
+          <i data-lucide="trash-2" class="w-4 h-4"></i>
+          Limpar Tudo
+        </button>
+      </div>
+
+      <!-- Lista de Fretes -->
+      <div id="history-list" class="space-y-3">
+        <!-- Renderizado via JS -->
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Navegação Inferior Fixa -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-[#070d1f]/95 backdrop-blur border-t border-russo-cardBorder nav-safe shadow-[0_-4px_20px_rgba(0,0,0,0.5)]">
+    <div class="max-w-lg mx-auto grid grid-cols-4">
+      <button onclick="switchTab('frete')" data-tab="frete" class="nav-btn py-3 flex flex-col items-center gap-1 text-yellow-400 font-bold">
+        <i data-lucide="navigation" class="w-6 h-6"></i>
+        <span class="text-[11px]">Frete</span>
+      </button>
+      <button onclick="switchTab('combustivel')" data-tab="combustivel" class="nav-btn py-3 flex flex-col items-center gap-1 text-slate-400 font-semibold">
+        <i data-lucide="fuel" class="w-6 h-6"></i>
+        <span class="text-[11px]">Combustível</span>
+      </button>
+      <button onclick="switchTab('clientes')" data-tab="clientes" class="nav-btn py-3 flex flex-col items-center gap-1 text-slate-400 font-semibold">
+        <i data-lucide="users" class="w-6 h-6"></i>
+        <span class="text-[11px]">Clientes</span>
+      </button>
+      <button onclick="switchTab('historico')" data-tab="historico" class="nav-btn py-3 flex flex-col items-center gap-1 text-slate-400 font-semibold">
+        <i data-lucide="history" class="w-6 h-6"></i>
+        <span class="text-[11px]">Histórico</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast de Notificação (desativado para não atrapalhar a visualização) -->
+  <div id="toast" class="hidden"></div>
+
+  <!-- Modal Customizado (substitui prompt/confirm) -->
+  <div id="custom-modal" class="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-russo-card border-2 border-russo-cardBorder rounded-3xl p-5 w-full max-w-sm shadow-2xl space-y-4">
+      <h3 id="modal-title" class="text-lg font-black text-white">Título</h3>
+      <p id="modal-desc" class="text-sm text-slate-300"></p>
+      <input id="modal-input" type="number" step="0.1" class="russo-input hidden font-bold" />
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeModal()" class="flex-1 py-3 rounded-xl bg-slate-800 text-slate-200 font-bold text-sm">
+          Cancelar
+        </button>
+        <button type="button" id="modal-confirm-btn" class="flex-1 py-3 rounded-xl bg-yellow-400 text-black font-black text-sm">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Adicionar Novo Veículo -->
+  <div id="vehicle-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-russo-card border-2 border-russo-cardBorder rounded-3xl p-5 w-full max-w-sm shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-white flex items-center gap-2">
+          <i data-lucide="truck" class="w-5 h-5 text-yellow-400"></i>
+          Novo Veículo
+        </h3>
+        <button onclick="closeAddVehicleModal()" class="text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="handleAddVehicle(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Nome / Modelo *</label>
+          <input id="new-vehicle-name" type="text" required class="russo-input" placeholder="Ex: Fiat Idea Adventure" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Tanque (L) *</label>
+            <input id="new-vehicle-cap" type="number" step="1" min="5" required class="russo-input font-bold" value="50" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Média (km/L) *</label>
+            <input id="new-vehicle-kml" type="number" step="0.1" min="1" required class="russo-input font-bold" value="10.0" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Litros atuais no tanque *</label>
+          <input id="new-vehicle-liters" type="number" step="0.1" min="0" required class="russo-input font-bold" value="20" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeAddVehicleModal()" class="flex-1 py-3 rounded-xl bg-slate-800 text-slate-200 font-bold text-sm">
+            Cancelar
+          </button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-yellow-400 text-black font-black text-sm">
+            Salvar Veículo
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ESTADO E PERSISTÊNCIA (localStorage) - Foco inicial na Ford Pampa
+    // =========================================================================
+    const STORAGE_KEY = 'russo_transportes_v2';
+    const RESERVE_LIMIT = 10.0; // Litros para alerta de reserva
+
+    const defaultState = {
+      activeVehicleId: 'ford-pampa',
+      vehicles: [
+        {
+          id: 'ford-pampa',
+          name: 'Ford Pampa',
+          capacity: 50.0,
+          kmPerLiter: 8.0,
+          currentLiters: 25.0
+        }
+      ],
+      clients: [],
+      trips: [],
+      refuels: []
+    };
+
+    let state = loadState();
+
+    function getActiveVehicle() {
+      let v = state.vehicles.find(item => item.id === state.activeVehicleId);
+      if (!v) {
+        v = state.vehicles[0];
+        state.activeVehicleId = v.id;
+      }
+      return v;
+    }
+
+    // Estado da viagem ativa
+    let activeTrip = {
+      running: false,
+      startTime: null,
+      timerInterval: null,
+      watchId: null,
+      distanceKm: 0,
+      lastCoords: null,
+      clientId: ''
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        const vehicles = Array.isArray(parsed.vehicles) && parsed.vehicles.length > 0
+          ? parsed.vehicles
+          : structuredClone(defaultState.vehicles);
+        return {
+          activeVehicleId: parsed.activeVehicleId || vehicles[0].id,
+          vehicles,
+          clients: Array.isArray(parsed.clients) ? parsed.clients : [],
+          trips: Array.isArray(parsed.trips) ? parsed.trips : [],
+          refuels: Array.isArray(parsed.refuels) ? parsed.refuels : []
+        };
+      } catch (e) {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateAllUI();
+    }
+
+    // =========================================================================
+    // UTILITÁRIOS DE UI (Toast, Modal, Navegação)
+    // =========================================================================
+    function showToast(msg, isError = false) {
+      // Recurso desativado para não sobrepor as opções da tela
+      return;
+    }
+
+    let modalCallback = null;
+    function openModal({ title, desc, showInput = false, inputValue = '', inputPlaceholder = '', confirmText = 'Confirmar', confirmClass = 'bg-yellow-400 text-black', onConfirm }) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      const input = document.getElementById('modal-input');
+      if (showInput) {
+        input.classList.remove('hidden');
+        input.value = inputValue;
+        input.placeholder = inputPlaceholder;
+      } else {
+        input.classList.add('hidden');
+      }
+      const btn = document.getElementById('modal-confirm-btn');
+      btn.textContent = confirmText;
+      btn.className = `flex-1 py-3 rounded-xl font-black text-sm ${confirmClass}`;
+      modalCallback = onConfirm;
+      btn.onclick = (e) => {
+        if (e) e.preventDefault();
+        const cb = modalCallback;
+        const val = showInput ? input.value : true;
+        closeModal();
+        if (typeof cb === 'function') cb(val);
+      };
+      const modal = document.getElementById('custom-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('custom-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      modalCallback = null;
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-yellow-400', isActive);
+        btn.classList.toggle('font-bold', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+        btn.classList.toggle('font-semibold', !isActive);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // CÁLCULO HAVERSINE (Distância entre duas coordenadas GPS em km)
+    // =========================================================================
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371; // Raio da Terra em km
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function formatTime(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    // =========================================================================
+    // TELA 1: FRETE (Cronômetro + GPS)
+    // =========================================================================
+    function toggleTrip() {
+      if (!activeTrip.running) {
+        startTrip();
+      } else {
+        finishTrip();
+      }
+    }
+
+    function startTrip() {
+      activeTrip.running = true;
+      activeTrip.startTime = Date.now();
+      activeTrip.distanceKm = 0;
+      activeTrip.lastCoords = null;
+      activeTrip.clientId = document.getElementById('trip-client-select').value;
+
+      // Atualiza visual do botão e status
+      const btn = document.getElementById('btn-toggle-trip');
+      btn.className = 'w-full py-5 rounded-2xl font-black text-xl tracking-wide uppercase shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-3 bg-gradient-to-r from-red-600 to-rose-700 text-white border-b-4 border-red-900';
+      btn.innerHTML = `<i data-lucide="square" class="w-6 h-6 fill-current"></i><span>FINALIZAR FRETE</span>`;
+      lucide.createIcons();
+
+      document.getElementById('trip-status-dot').className = 'w-3 h-3 rounded-full bg-green-400 animate-ping';
+      document.getElementById('trip-status-text').textContent = 'Frete em andamento';
+      document.getElementById('trip-status-text').className = 'text-xs font-extrabold uppercase tracking-widest text-green-400';
+
+      // Inicia cronômetro
+      updateTripDisplay();
+      activeTrip.timerInterval = setInterval(updateTripDisplay, 1000);
+
+      // Inicia GPS real
+      const gpsBadge = document.getElementById('gps-status-badge');
+      if ('geolocation' in navigator) {
+        gpsBadge.innerHTML = `<i data-lucide="loader" class="w-3 h-3 animate-spin"></i> Buscando GPS`;
+        lucide.createIcons();
+        activeTrip.watchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            const { latitude, longitude, accuracy } = pos.coords;
+            gpsBadge.innerHTML = `<i data-lucide="map-pin" class="w-3 h-3 text-green-400"></i> GPS Ativo`;
+            gpsBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-green-950 border border-green-700 text-green-300 flex items-center gap-1';
+            lucide.createIcons();
+
+            if (accuracy && accuracy > 100) return; // Ignora saltos muito imprecisos
+
+            if (activeTrip.lastCoords) {
+              const delta = haversineKm(
+                activeTrip.lastCoords.lat,
+                activeTrip.lastCoords.lon,
+                latitude,
+                longitude
+              );
+              // Filtra ruído mínimo (ex.: > 15 metros)
+              if (delta > 0.015) {
+                activeTrip.distanceKm += delta;
+                activeTrip.lastCoords = { lat: latitude, lon: longitude };
+                updateTripDisplay();
+              }
+            } else {
+              activeTrip.lastCoords = { lat: latitude, lon: longitude };
+            }
+          },
+          () => {
+            gpsBadge.innerHTML = `<i data-lucide="map-pin-off" class="w-3 h-3 text-yellow-400"></i> Sem GPS`;
+            gpsBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-yellow-950 border border-yellow-700 text-yellow-300 flex items-center gap-1';
+            lucide.createIcons();
+          },
+          { enableHighAccuracy: true, maximumAge: 5000, timeout: 10000 }
+        );
+      } else {
+        gpsBadge.textContent = 'GPS indisponível';
+      }
+
+      showToast('Frete iniciado! Boa viagem.');
+    }
+
+    function finishTrip() {
+      const vehicle = getActiveVehicle();
+      const elapsedMs = Date.now() - activeTrip.startTime;
+      clearInterval(activeTrip.timerInterval);
+      if (activeTrip.watchId !== null && 'geolocation' in navigator) {
+        navigator.geolocation.clearWatch(activeTrip.watchId);
+      }
+
+      const km = Number(activeTrip.distanceKm.toFixed(2));
+      const consumedLiters = Number((km / vehicle.kmPerLiter).toFixed(2));
+      const rawValue = document.getElementById('trip-value-input').value;
+      const tripValue = rawValue ? Math.max(0, Number(parseFloat(rawValue).toFixed(2))) : 0;
+
+      const clientObj = state.clients.find(c => c.id === activeTrip.clientId);
+      const tripRecord = {
+        id: Date.now().toString(),
+        date: new Date().toISOString(),
+        vehicleId: vehicle.id,
+        vehicleName: vehicle.name,
+        clientName: clientObj ? clientObj.name : 'Avulso / Sem cliente',
+        durationMs: elapsedMs,
+        distanceKm: km,
+        litersUsed: consumedLiters,
+        kmPerLiter: vehicle.kmPerLiter,
+        value: tripValue
+      };
+
+      // Registra no histórico e desconta do tanque do veículo ativo
+      state.trips.unshift(tripRecord);
+      vehicle.currentLiters = Math.max(0, Number((vehicle.currentLiters - consumedLiters).toFixed(2)));
+      document.getElementById('trip-value-input').value = '';
+
+      // Reset da viagem ativa
+      activeTrip.running = false;
+      activeTrip.startTime = null;
+      activeTrip.watchId = null;
+      activeTrip.distanceKm = 0;
+      activeTrip.lastCoords = null;
+
+      // Restaura botão
+      const btn = document.getElementById('btn-toggle-trip');
+      btn.className = 'w-full py-5 rounded-2xl font-black text-xl tracking-wide uppercase shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-3 bg-gradient-to-r from-green-500 to-emerald-600 text-white border-b-4 border-green-800';
+      btn.innerHTML = `<i data-lucide="play" class="w-7 h-7 fill-current"></i><span>INICIAR FRETE</span>`;
+
+      document.getElementById('trip-status-dot').className = 'w-3 h-3 rounded-full bg-slate-500';
+      document.getElementById('trip-status-text').textContent = 'Aguardando início';
+      document.getElementById('trip-status-text').className = 'text-xs font-extrabold uppercase tracking-widest text-slate-400';
+
+      document.getElementById('gps-status-badge').className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 flex items-center gap-1';
+      document.getElementById('gps-status-badge').innerHTML = `<i data-lucide="map-pin" class="w-3 h-3"></i> GPS Pronto`;
+
+      saveState();
+      updateTripDisplay();
+      lucide.createIcons();
+
+      if (vehicle.currentLiters <= RESERVE_LIMIT) {
+        if ('vibrate' in navigator) navigator.vibrate([200, 100, 200, 100, 300]);
+        showToast(`Frete salvo! ALERTA: Reserva (${vehicle.currentLiters.toFixed(1)} L).`, true);
+      } else {
+        showToast(`Frete salvo! -${consumedLiters.toFixed(2)} L da ${vehicle.name}.`);
+      }
+    }
+
+    function updateTripDisplay() {
+      const vehicle = getActiveVehicle();
+      const elapsed = activeTrip.running && activeTrip.startTime ? Date.now() - activeTrip.startTime : 0;
+      document.getElementById('trip-timer').textContent = formatTime(elapsed);
+      document.getElementById('trip-distance').textContent = activeTrip.distanceKm.toFixed(2);
+      const est = activeTrip.distanceKm / (vehicle.kmPerLiter || 1);
+      document.getElementById('trip-fuel-est').textContent = est.toFixed(2);
+      document.getElementById('trip-kml-info').textContent = `(${vehicle.kmPerLiter.toFixed(1)} km/L)`;
+    }
+
+    function addSimulatedKm(km) {
+      activeTrip.distanceKm += km;
+      updateTripDisplay();
+      showToast(`+${km.toFixed(1)} km adicionados`);
+    }
+
+    function openManualKmModal() {
+      openModal({
+        title: 'Definir Distância (KM)',
+        desc: 'Informe o valor total de km percorridos para este frete:',
+        showInput: true,
+        inputValue: activeTrip.distanceKm.toFixed(2),
+        inputPlaceholder: 'Ex: 12.5',
+        confirmText: 'Aplicar',
+        onConfirm: (val) => {
+          const parsed = parseFloat(val);
+          if (!isNaN(parsed) && parsed >= 0) {
+            activeTrip.distanceKm = parsed;
+            updateTripDisplay();
+            showToast(`Distância ajustada para ${parsed.toFixed(2)} km`);
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // TELA 2: COMBUSTÍVEL & VEÍCULOS
+    // =========================================================================
+    function openAddVehicleModal() {
+      const modal = document.getElementById('vehicle-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeAddVehicleModal() {
+      const modal = document.getElementById('vehicle-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleAddVehicle(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-vehicle-name').value.trim();
+      const capacity = parseFloat(document.getElementById('new-vehicle-cap').value);
+      const kmPerLiter = parseFloat(document.getElementById('new-vehicle-kml').value);
+      const currentLiters = parseFloat(document.getElementById('new-vehicle-liters').value);
+
+      if (!name || isNaN(capacity) || isNaN(kmPerLiter) || isNaN(currentLiters)) {
+        showToast('Preencha todos os dados do veículo', true);
+        return;
+      }
+
+      const id = 'veh-' + Date.now();
+      state.vehicles.push({ id, name, capacity, kmPerLiter, currentLiters });
+      state.activeVehicleId = id;
+      e.target.reset();
+      closeAddVehicleModal();
+      saveState();
+      showToast(`${name} adicionado e selecionado!`);
+    }
+
+    function selectVehicle(id) {
+      state.activeVehicleId = id;
+      saveState();
+      const v = getActiveVehicle();
+      showToast(`Veículo ativo: ${v.name}`);
+    }
+
+    function saveFuelSettings() {
+      const vehicle = getActiveVehicle();
+      const kml = parseFloat(document.getElementById('input-kml').value);
+      const cap = parseFloat(document.getElementById('input-capacity').value);
+      if (isNaN(kml) || kml <= 0) {
+        showToast('Informe um valor válido de km/L', true);
+        return;
+      }
+      if (isNaN(cap) || cap <= 0) {
+        showToast('Informe a capacidade do tanque', true);
+        return;
+      }
+      vehicle.kmPerLiter = kml;
+      vehicle.capacity = cap;
+      saveState();
+      showToast(`Configurações da ${vehicle.name} salvas!`);
+    }
+
+    function handleAddRefuel(e) {
+      e.preventDefault();
+      const vehicle = getActiveVehicle();
+      const liters = parseFloat(document.getElementById('refuel-liters').value);
+      const priceVal = document.getElementById('refuel-price').value;
+      const price = priceVal ? parseFloat(priceVal) : null;
+
+      if (isNaN(liters) || liters <= 0) {
+        showToast('Informe a quantidade de litros', true);
+        return;
+      }
+
+      vehicle.currentLiters = Number((vehicle.currentLiters + liters).toFixed(2));
+      state.refuels.unshift({
+        id: Date.now().toString(),
+        date: new Date().toISOString(),
+        vehicleId: vehicle.id,
+        vehicleName: vehicle.name,
+        liters,
+        price
+      });
+
+      document.getElementById('refuel-liters').value = '';
+      document.getElementById('refuel-price').value = '';
+      saveState();
+      showToast(`+${liters.toFixed(1)} L na ${vehicle.name}!`);
+    }
+
+    function openSetFuelModal() {
+      const vehicle = getActiveVehicle();
+      openModal({
+        title: `Ajustar Tanque (${vehicle.name})`,
+        desc: 'Quantos litros de combustível estão no tanque agora?',
+        showInput: true,
+        inputValue: vehicle.currentLiters.toFixed(1),
+        inputPlaceholder: 'Ex: 25.0',
+        confirmText: 'Salvar',
+        onConfirm: (val) => {
+          const parsed = parseFloat(val);
+          if (!isNaN(parsed) && parsed >= 0) {
+            vehicle.currentLiters = Number(parsed.toFixed(2));
+            saveState();
+            if (vehicle.currentLiters <= RESERVE_LIMIT && 'vibrate' in navigator) {
+              navigator.vibrate([200, 100, 200]);
+            }
+            showToast(`Tanque ajustado para ${parsed.toFixed(1)} L`);
+          }
+        }
+      });
+    }
+
+    function renderVehicles() {
+      const active = getActiveVehicle();
+      const list = document.getElementById('vehicles-list');
+      list.innerHTML = state.vehicles.map(v => {
+        const isActive = v.id === active.id;
+        return `
+          <button onclick="selectVehicle('${v.id}')" class="w-full p-3 rounded-2xl border text-left transition flex items-center justify-between ${
+            isActive
+              ? 'bg-yellow-400/10 border-yellow-400 text-white'
+              : 'bg-[#070d1f] border-russo-cardBorder text-slate-300 hover:border-slate-500'
+          }">
+            <div>
+              <div class="text-sm font-black ${isActive ? 'text-yellow-400' : 'text-white'}">${v.name}</div>
+              <div class="text-[11px] text-slate-400">${v.kmPerLiter.toFixed(1)} km/L • Tanque ${v.capacity} L</div>
+            </div>
+            <div class="text-right">
+              <div class="text-sm font-black ${v.currentLiters <= RESERVE_LIMIT ? 'text-red-400' : 'text-slate-100'}">${v.currentLiters.toFixed(1)} L</div>
+              ${isActive ? '<span class="text-[10px] font-bold uppercase text-yellow-400">Ativo</span>' : '<span class="text-[10px] text-slate-500">Usar</span>'}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Seletor discreto na tela Frete se houver mais de 1 veículo
+      const wrap = document.getElementById('trip-vehicle-wrapper');
+      const sel = document.getElementById('trip-vehicle-select');
+      if (state.vehicles.length > 1) {
+        wrap.classList.remove('hidden');
+        sel.innerHTML = state.vehicles.map(v =>
+          `<option value="${v.id}" ${v.id === active.id ? 'selected' : ''}>${v.name} (${v.currentLiters.toFixed(1)} L)</option>`
+        ).join('');
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function renderRefuels() {
+      const container = document.getElementById('refuel-list');
+      if (state.refuels.length === 0) {
+        container.innerHTML = `<div class="bg-russo-card border border-russo-cardBorder rounded-2xl p-4 text-center text-xs text-slate-400">Nenhum abastecimento registrado ainda.</div>`;
+        return;
+      }
+      container.innerHTML = state.refuels.slice(0, 20).map(r => {
+        const dt = new Date(r.date).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const priceHtml = r.price ? `<span class="text-green-400 font-bold">R$ ${r.price.toFixed(2)}</span>` : `<span class="text-slate-500">Sem valor</span>`;
+        const vehLabel = r.vehicleName ? ` • ${r.vehicleName}` : '';
+        return `
+          <div class="bg-russo-card border border-russo-cardBorder rounded-2xl px-4 py-3 flex items-center justify-between">
+            <div>
+              <div class="text-sm font-black text-yellow-400">+${r.liters.toFixed(1)} Litros</div>
+              <div class="text-[11px] text-slate-400">${dt}${vehLabel}</div>
+            </div>
+            <div class="text-xs">${priceHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // TELA 3: CLIENTES
+    // =========================================================================
+    function handleAddClient(e) {
+      e.preventDefault();
+      const name = document.getElementById('client-name').value.trim();
+      const phone = document.getElementById('client-phone').value.trim();
+      const address = document.getElementById('client-address').value.trim();
+      const notes = document.getElementById('client-notes').value.trim();
+
+      if (!name) return;
+
+      state.clients.unshift({
+        id: Date.now().toString(),
+        name,
+        phone,
+        address,
+        notes
+      });
+
+      e.target.reset();
+      saveState();
+      showToast('Cliente cadastrado!');
+    }
+
+    function deleteClient(id) {
+      openModal({
+        title: 'Excluir Cliente',
+        desc: 'Tem certeza que deseja remover este cliente da lista?',
+        confirmText: 'Excluir',
+        confirmClass: 'bg-red-600 text-white',
+        onConfirm: () => {
+          state.clients = state.clients.filter(c => String(c.id) !== String(id));
+          saveState();
+        }
+      });
+    }
+
+    function renderClients() {
+      const search = (document.getElementById('client-search').value || '').toLowerCase();
+      const container = document.getElementById('clients-list');
+      const filtered = state.clients.filter(c => c.name.toLowerCase().includes(search));
+
+      // Atualiza select na tela Frete
+      const select = document.getElementById('trip-client-select');
+      const currentVal = select.value;
+      select.innerHTML = `<option value="">-- Sem cliente selecionado --</option>` +
+        state.clients.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      select.value = currentVal;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-russo-card border border-russo-cardBorder rounded-2xl p-6 text-center text-sm text-slate-400">Nenhum cliente encontrado.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => {
+        const cleanPhone = (c.phone || '').replace(/\D/g, '');
+        const waPhone = cleanPhone.startsWith('55') ? cleanPhone : `55${cleanPhone}`;
+        return `
+          <div class="bg-russo-card border border-russo-cardBorder rounded-2xl p-4 space-y-2.5 shadow">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <h4 class="text-base font-black text-white leading-tight">${c.name}</h4>
+                ${c.address ? `<p class="text-xs text-slate-300 mt-0.5 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3 text-yellow-400"></i>${c.address}</p>` : ''}
+                ${c.notes ? `<p class="text-[11px] text-slate-400 mt-1 italic">${c.notes}</p>` : ''}
+              </div>
+              <button onclick="deleteClient('${c.id}')" class="p-2 rounded-xl bg-slate-800/80 text-red-400 hover:bg-red-900/40 active:scale-95 transition">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+            ${cleanPhone ? `
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <a href="tel:${cleanPhone}" class="py-2 rounded-xl bg-slate-800 border border-slate-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                  <i data-lucide="phone" class="w-3.5 h-3.5 text-yellow-400"></i> Ligar
+                </a>
+                <a href="https://wa.me/${waPhone}" target="_blank" rel="noopener" class="py-2 rounded-xl bg-green-600/20 border border-green-500/40 text-green-300 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp
+                </a>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // TELA 4: HISTÓRICO
+    // =========================================================================
+    function formatBRL(val) {
+      return (Number(val) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function renderHistory() {
+      const totalTrips = state.trips.length;
+      const totalValue = state.trips.reduce((sum, t) => sum + (Number(t.value) || 0), 0);
+      const totalKm = state.trips.reduce((sum, t) => sum + (t.distanceKm || 0), 0);
+      const totalLiters = state.trips.reduce((sum, t) => sum + (t.litersUsed || 0), 0);
+
+      document.getElementById('hist-total-trips').textContent = totalTrips;
+      document.getElementById('hist-total-value').textContent = formatBRL(totalValue);
+      document.getElementById('hist-total-km').textContent = totalKm.toFixed(1);
+      document.getElementById('hist-total-liters').textContent = totalLiters.toFixed(1);
+
+      const container = document.getElementById('history-list');
+      if (state.trips.length === 0) {
+        container.innerHTML = `<div class="bg-russo-card border border-russo-cardBorder rounded-2xl p-6 text-center text-sm text-slate-400">Nenhum frete realizado ainda.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.trips.map(t => {
+        const dt = new Date(t.date).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const veh = t.vehicleName || 'Ford Pampa';
+        const val = Number(t.value) || 0;
+        return `
+          <div class="bg-russo-card border border-russo-cardBorder rounded-2xl p-4 space-y-2 shadow">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <span class="text-sm font-black text-white block">${t.clientName}</span>
+                <span class="text-[11px] font-bold text-yellow-400/90">${veh}</span>
+              </div>
+              <div class="text-right">
+                <span class="text-sm font-black text-green-400 block">${formatBRL(val)}</span>
+                <span class="text-[10px] font-semibold text-slate-400">${dt}</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+              <div class="bg-[#050914] rounded-xl py-2 px-1">
+                <span class="block text-[10px] text-slate-400 uppercase font-bold">Tempo</span>
+                <span class="text-xs font-black text-yellow-400 tabular-nums">${formatTime(t.durationMs)}</span>
+              </div>
+              <div class="bg-[#050914] rounded-xl py-2 px-1">
+                <span class="block text-[10px] text-slate-400 uppercase font-bold">Distância</span>
+                <span class="text-xs font-black text-orange-400 tabular-nums">${t.distanceKm.toFixed(2)} km</span>
+              </div>
+              <div class="bg-[#050914] rounded-xl py-2 px-1">
+                <span class="block text-[10px] text-slate-400 uppercase font-bold">Consumo</span>
+                <span class="text-xs font-black text-red-400 tabular-nums">${t.litersUsed.toFixed(2)} L</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openClearHistoryModal() {
+      if (!state.trips || state.trips.length === 0) return;
+      openModal({
+        title: 'Limpar Histórico',
+        desc: 'Deseja apagar todos os registros de fretes realizados? Essa ação não pode ser desfeita.',
+        confirmText: 'Apagar Tudo',
+        confirmClass: 'bg-red-600 text-white',
+        onConfirm: () => {
+          state.trips = [];
+          saveState();
+        }
+      });
+    }
+
+    function shareHistoryWhatsApp() {
+      const active = getActiveVehicle();
+      const totalTrips = state.trips.length;
+      const totalValue = state.trips.reduce((sum, t) => sum + (Number(t.value) || 0), 0);
+      const totalKm = state.trips.reduce((sum, t) => sum + (t.distanceKm || 0), 0);
+      const totalLiters = state.trips.reduce((sum, t) => sum + (t.litersUsed || 0), 0);
+      const text = `*RUSSO TRANSPORTES - Resumo*\n` +
+        `• Fretes realizados: ${totalTrips}\n` +
+        `• Total recebido: ${formatBRL(totalValue)}\n` +
+        `• Total rodado: ${totalKm.toFixed(1)} km\n` +
+        `• Combustível gasto: ${totalLiters.toFixed(1)} L\n` +
+        `• Veículo ativo (${active.name}): ${active.currentLiters.toFixed(1)} L`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    // =========================================================================
+    // ATUALIZAÇÃO GERAL DA INTERFACE
+    // =========================================================================
+    function updateAllUI() {
+      const vehicle = getActiveVehicle();
+      const liters = vehicle.currentLiters;
+      const cap = vehicle.capacity || 50;
+      const pct = Math.min(100, Math.max(0, (liters / cap) * 100));
+      const isReserve = liters <= RESERVE_LIMIT;
+      const autonomy = Math.round(liters * vehicle.kmPerLiter);
+
+      // Header
+      document.getElementById('header-vehicle-label').textContent = `${vehicle.name} • ${vehicle.kmPerLiter.toFixed(1)} km/L`;
+      document.getElementById('save-vehicle-name').textContent = vehicle.name;
+      const headerBadge = document.getElementById('header-fuel-badge');
+      headerBadge.textContent = `${liters.toFixed(1)} L`;
+      headerBadge.className = `text-sm font-extrabold leading-tight ${isReserve ? 'text-red-400' : 'text-yellow-400'}`;
+
+      // Banner de Reserva (<= 10L)
+      const alertBanner = document.getElementById('reserve-alert-banner');
+      if (isReserve) {
+        alertBanner.classList.remove('hidden');
+        document.getElementById('reserve-alert-text').textContent = `${vehicle.name}: Restam ${liters.toFixed(1)} L — Abasteça!`;
+      } else {
+        alertBanner.classList.add('hidden');
+      }
+
+      // Barra Home
+      document.getElementById('home-fuel-text').textContent = `${liters.toFixed(1)} L`;
+      document.getElementById('home-fuel-text').className = `text-sm font-black ${isReserve ? 'text-red-400' : 'text-yellow-400'}`;
+      const homeBar = document.getElementById('home-fuel-bar');
+      homeBar.style.width = `${pct}%`;
+      homeBar.className = `h-full transition-all duration-500 ${isReserve ? 'bg-red-500' : 'bg-gradient-to-r from-orange-500 to-yellow-400'}`;
+      document.getElementById('home-autonomy-text').textContent = `Autonomia aproximada: ~${autonomy} km`;
+
+      // Tela Combustível
+      document.getElementById('fuel-current-liters').textContent = liters.toFixed(1);
+      document.getElementById('fuel-current-liters').className = `text-5xl font-black tabular-nums ${isReserve ? 'text-red-400' : 'text-yellow-400'}`;
+      document.getElementById('fuel-autonomy-detail').textContent = `Autonomia estimada (${vehicle.name}): ~${autonomy} km`;
+      document.getElementById('fuel-capacity-label').textContent = `${cap} L`;
+      const fuelBar = document.getElementById('fuel-progress-bar');
+      fuelBar.style.width = `${pct}%`;
+      fuelBar.className = `h-full rounded-full transition-all duration-500 ${isReserve ? 'bg-red-500' : 'bg-gradient-to-r from-orange-500 to-yellow-400'}`;
+
+      document.getElementById('input-kml').value = vehicle.kmPerLiter;
+      document.getElementById('input-capacity').value = vehicle.capacity;
+
+      renderVehicles();
+      updateTripDisplay();
+      renderRefuels();
+      renderClients();
+      renderHistory();
+      lucide.createIcons();
+    }
+
+    // Inicialização
+    window.addEventListener('DOMContentLoaded', () => {
+      updateAllUI();
+    });
+  </script>
+</body>
+</html>
